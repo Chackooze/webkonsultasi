@@ -1,0 +1,278 @@
+{
+  "name": "03 · Webhook — Chatbot Asisten Mahasiswa via Gemini API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat-asisten",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f1c22798-2680-4965-9489-f8d37db59493",
+      "name": "Webhook Chat Masuk",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "1d53ec2b-0647-48e1-8e24-253800ea23e8",
+      "notes": "Dipanggil Netlify Function gemini-chat (env N8N_CHAT_WEBHOOK_URL)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================== KONFIGURASI =====================\nconst MODEL_UTAMA = 'gemini-3.5-flash-lite';\nconst MODEL_CADANGAN = 'gemini-3.5-flash';\nconst SYSTEM_PROMPT = \"Kamu adalah Asisten Virtual Peer Polimedia (Politeknik Negeri Media Kreatif). Tugasmu membantu mahasiswa menyiapkan pengajuan konsultasi dosen: merumuskan topik konsultasi yang jelas, menyusun poin pertanyaan bimbingan/tugas akhir, memberi tips etika menghubungi dosen, dan menjelaskan cara mengisi formulir di website. Dosen yang tersedia: Ibu Ica, Ibu Jessica, Ibu Micelle, Ibu Livi, Ibu Huang, Ibu Lia. Setelah formulir dikirim, pengajuan masuk ke email dosen dan mahasiswa menerima email konfirmasi. Gunakan bahasa Indonesia yang ramah, ringkas, sopan, dan terstruktur. Jangan mengarang jadwal dosen.\";\n// =======================================================\n\nconst body = $json.body ?? $json;\nconst history = (Array.isArray(body.history) ? body.history : [])\n  .filter((m) => (m.role === 'user' || m.role === 'model') && Array.isArray(m.parts))\n  .slice(-16)\n  .map((m) => ({ role: m.role, parts: m.parts.map((p) => ({ text: String(p.text ?? '').slice(0, 4000) })) }));\n\nif (!history.length || history[history.length - 1].role !== 'user') {\n  return [{ json: { valid: false, error: 'Riwayat pesan tidak valid.' } }];\n}\n\nreturn [{ json: {\n  valid: true,\n  modelUtama: MODEL_UTAMA,\n  modelCadangan: MODEL_CADANGAN,\n  payload: {\n    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },\n    contents: history,\n    generationConfig: { temperature: 0.7, maxOutputTokens: 1024 },\n  },\n} }];\n"
+      },
+      "id": "50cfa96d-1f3b-4bc0-922f-303bbb217ed0",
+      "name": "Siapkan Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "5d81a21b-dfe0-4188-a73b-0b3ae63def7b",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "405e40d0-1420-494c-b1ae-79a68361f34a",
+      "name": "Pesan valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $json.modelUtama }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a3142cdc-2637-475b-ab0e-136d28c86c66",
+      "name": "Gemini — Model Utama",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        200
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "Kredensial: Header Auth, Name = x-goog-api-key, Value = API key Gemini"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Siapkan Prompt').first().json.modelCadangan }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Siapkan Prompt').first().json.payload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "29b6425b-d292-4a18-9a70-b23c40368b29",
+      "name": "Gemini — Model Cadangan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        360
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "Otomatis dipakai jika model utama gagal/padat"
+    },
+    {
+      "parameters": {
+        "jsCode": "const parts = $json.candidates?.[0]?.content?.parts ?? [];\nconst reply = parts.map((p) => p.text ?? '').join('').trim();\nreturn [{ json: { reply: reply || 'Maaf, saya belum bisa menjawab itu. Coba tulis ulang pertanyaanmu.' } }];\n"
+      },
+      "id": "620cefda-67ed-469a-bafa-f5d18dce8b21",
+      "name": "Ambil Teks Balasan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ reply: $json.reply }) }}",
+        "options": {}
+      },
+      "id": "c898d5a1-9ef0-4a52-825f-fa0c2d62a90b",
+      "name": "Balas ke Website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Server AI sedang padat. Tunggu beberapa detik lalu kirim ulang pesanmu.' }) }}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "70605cc1-449d-45f7-96ea-80ed092ea630",
+      "name": "Balas: Server AI Padat",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "234a5d83-4ed6-4b45-a04f-903396015992",
+      "name": "Balas: Pesan Tidak Valid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Chat Masuk": {
+      "main": [
+        [
+          {
+            "node": "Siapkan Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan Prompt": {
+      "main": [
+        [
+          {
+            "node": "Pesan valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pesan valid?": {
+      "main": [
+        [
+          {
+            "node": "Gemini — Model Utama",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas: Pesan Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini — Model Utama": {
+      "main": [
+        [
+          {
+            "node": "Ambil Teks Balasan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini — Model Cadangan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini — Model Cadangan": {
+      "main": [
+        [
+          {
+            "node": "Ambil Teks Balasan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas: Server AI Padat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Teks Balasan": {
+      "main": [
+        [
+          {
+            "node": "Balas ke Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

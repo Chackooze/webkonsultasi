@@ -1,43 +1,60 @@
 # Peer Polimedia — Website Konsultasi Dosen
 
-Website statis HTML, CSS, JavaScript yang dapat di-deploy ke Netlify. Pengajuan formulir dikirim oleh Netlify Function ke Discord melalui Discord Incoming Webhook.
+Website statis (HTML, CSS, JavaScript) di Netlify. Tampilan gelap dengan garis grid dan aksen biru, terinspirasi aerukart.com.
+Pengajuan konsultasi dikirim ke **email dosen** lewat otomasi **n8n**.
 
 ## Struktur
-- `index.html` — halaman/form konsultasi
-- `style.css` — tampilan responsif
-- `script.js` — validasi dan pengiriman form
-- `netlify/functions/submit-consultation.js` — validasi server-side dan pengiriman ke Discord
-- `netlify.toml` — konfigurasi deploy Netlify
+- `index.html`, `style.css`, `script.js` — halaman, formulir (dropdown dosen), tabel skenario, dan chatbot
+- `netlify/functions/submit-consultation.js` — validasi data lalu meneruskannya ke webhook n8n (Skenario 01)
+- `netlify/functions/gemini-chat.js` — chatbot: lewat webhook n8n (Skenario 03), atau langsung ke Gemini sebagai cadangan
+- `otomasi/` — workflow n8n yang tinggal di-import
+- `otomasi/template-sheet-pengajuan.csv` — header untuk Google Sheets (dipakai Skenario 01 dan 02)
 
-## Deploy ke Netlify
-1. Buat repository GitHub baru.
-2. Upload seluruh isi folder ini ke root repository (pastikan `index.html` berada di root).
-3. Di Netlify pilih **Add new site → Import an existing project**, lalu hubungkan repository.
-4. Build command dikosongkan; publish directory gunakan `.`. File `netlify.toml` sudah menyetel konfigurasi ini.
-5. Deploy site.
+## Daftar dosen (dropdown)
+Ibu Ica, Ibu Jessica, Ibu Micelle, Ibu Livi, Ibu Huang, Ibu Lia.
+Email tiap dosen diatur di node **Validasi & Siapkan Email** (workflow 01) dan **Susun Rekap & Pengingat** (workflow 02).
+Nama di dropdown harus sama persis dengan nama di daftar `DOSEN`.
 
-## Buat Discord webhook
-1. Buka Discord server dosen dan pilih channel tujuan, misalnya `#pengajuan-konsultasi`.
-2. Edit Channel → Integrations → Webhooks → New Webhook.
-3. Salin webhook URL. Jangan bagikan URL ini dan jangan commit ke GitHub.
+## Skenario otomasi
 
-## Tambahkan environment variable di Netlify
-Site configuration → Environment variables → Add a variable:
-- Key: `DISCORD_WEBHOOK_URL`
-- Value: URL Discord webhook yang disalin tadi.
+| No | File | Trigger | Isi |
+|----|------|---------|-----|
+| 01 | `01-webhook-pengajuan-email-dosen.json` | Webhook | Tombol "Kirim pengajuan" → email ke dosen (bisa langsung di-reply ke mahasiswa) + email konfirmasi ke mahasiswa + Discord + simpan ke Sheets |
+| 02 | `02-schedule-rekap-senin.json` | Schedule | Setiap Senin 08:00 WIB → rekap jadwal 7 hari ke depan ke email tiap dosen, pengingat ke tiap mahasiswa, ringkasan ke Discord |
+| 03 | `03-webhook-chatbot-gemini.json` | Webhook | Chat masuk → Gemini model utama; jika gagal, pindah ke model cadangan → balasan ke website |
+| 04 | `04-manual-uji-prompt-gemini.json` | Manual | Menguji prompt dan urutan fallback model (misalnya Gemini 3.5) sebelum dipublikasikan |
 
-Simpan lalu lakukan **Redeploy** agar function menerima environment variable.
+## Cara import ke n8n
+1. Di n8n: **Workflows → (⋯) Import from File**, lalu pilih file JSON di folder `otomasi/`. Ulangi untuk keempat file.
+2. Buat kredensial:
+   - **SMTP** (untuk node Send Email). Untuk Gmail: host `smtp.gmail.com`, port `465`, SSL aktif, user = alamat Gmail, password = **App Password** Gmail.
+   - **Header Auth** untuk Gemini: Name `x-goog-api-key`, Value = API key dari Google AI Studio.
+   - **Google Sheets OAuth2** (untuk workflow 01 dan 02).
+3. Buka tiap node yang bertanda merah lalu pilih kredensial yang sesuai.
+4. Di node Code bagian **KONFIGURASI**, ganti:
+   - email tiap dosen (`ganti-email-dosen.ac.id`)
+   - `PENGIRIM` (harus sama dengan akun SMTP)
+   - `DISCORD_WEBHOOK_URL` (atau `''` jika tidak memakai Discord)
+5. Google Sheets: buat spreadsheet dengan tab **Pengajuan**, isi baris pertama dengan header dari `template-sheet-pengajuan.csv`, lalu tempel URL spreadsheet di node **Simpan ke Google Sheets** dan **Ambil Data Pengajuan**.
+6. **Aktifkan** workflow 01, 02, dan 03. Workflow 04 cukup dijalankan manual dengan tombol *Execute workflow*.
 
-## Uji
-Buka URL Netlify, isi formulir, lalu kirim. Pesan embed akan muncul di channel Discord.
-Endpoint function: `/.netlify/functions/submit-consultation`.
+## Environment variable di Netlify
+Buka Site configuration → Environment variables:
+- `N8N_WEBHOOK_URL` = Production URL webhook workflow 01 (contoh `https://n8n-kamu.com/webhook/konsultasi-mahasiswa`)
+- `N8N_CHAT_WEBHOOK_URL` = Production URL webhook workflow 03 (contoh `https://n8n-kamu.com/webhook/chat-asisten`)
+- `GEMINI_API_KEY` (opsional) — cadangan jika `N8N_CHAT_WEBHOOK_URL` tidak diisi
 
-## Batasan versi sederhana
-- Belum ada akun/login mahasiswa atau dosen.
-- Belum menyimpan riwayat pengajuan di database; ID pengajuan hanya dibuat saat pengiriman.
-- Status yang tampil adalah `menunggu konfirmasi dosen`; dosen perlu membalas melalui Discord/kontak lain.
-- Discord Incoming Webhook hanya mengirim pesan satu arah. Tombol Terima/Tolak yang mengubah status website memerlukan Discord Bot + endpoint interaksi dan penyimpanan data (misalnya Netlify Blobs/Supabase).
-- Ini bukan sistem autentikasi; siapa pun yang mengetahui URL website dapat mengirim formulir. Untuk penggunaan kampus, tambahkan CAPTCHA/rate limit dan validasi identitas sebelum dipakai publik.
+Setelah itu lakukan **Redeploy**.
 
-## Catatan
-Website ini memakai JavaScript (bukan Java). Tidak ada kredensial Discord di sisi browser; webhook hanya dibaca oleh Netlify Function dari environment variable.
+> n8n harus bisa diakses dari internet (n8n Cloud, VPS, atau tunnel seperti `n8n start --tunnel`/ngrok). Jika n8n masih di `localhost`, Netlify tidak bisa menjangkaunya.
+
+## Uji cepat
+- Skenario 01: isi formulir → cek inbox dosen dan inbox mahasiswa. Website menampilkan ID pengajuan (`KNS-...`).
+- Skenario 02: buka workflow 02, klik *Execute workflow* untuk mengirim rekap tanpa menunggu hari Senin.
+- Skenario 03: buka chatbot "Tanya Asisten" di website.
+- Skenario 04: jalankan manual, lalu lihat hasilnya di node **Ringkas Hasil Uji** (mode Table). Baris "➡️ RINGKASAN" menunjukkan model mana yang akhirnya menjawab.
+
+## Batasan
+- Belum ada login. Siapa pun yang tahu URL website bisa mengirim formulir, jadi tambahkan CAPTCHA/rate limit sebelum dipakai publik.
+- Status pengajuan di Sheets diubah manual oleh dosen/admin. Isi `dibatalkan` atau `ditolak` agar tidak ikut rekap Senin.
+- Kredensial (SMTP, API key, webhook Discord) disimpan di n8n/Netlify, tidak pernah di browser.

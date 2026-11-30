@@ -1,0 +1,125 @@
+{
+  "name": "04 · Manual — Uji Prompt Chatbot & Fallback Model Gemini",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bdef4d35-43dc-4917-a7e6-90be8c5fdf62",
+      "name": "Klik 'Execute workflow' untuk Uji",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================== KONFIGURASI UJI =====================\n// Urutan model = urutan fallback yang akan dipakai di produksi.\n// Model pertama sengaja salah untuk membuktikan perpindahan ke model cadangan berjalan.\nconst URUTAN_MODEL = [\n  'gemini-model-uji-gagal',\n  'gemini-3.5-flash-lite',\n  'gemini-3.5-flash',\n  'gemini-3-flash-preview',\n];\nconst SYSTEM_PROMPT = \"Kamu adalah Asisten Virtual Peer Polimedia (Politeknik Negeri Media Kreatif). Tugasmu membantu mahasiswa menyiapkan pengajuan konsultasi dosen: merumuskan topik konsultasi yang jelas, menyusun poin pertanyaan bimbingan/tugas akhir, memberi tips etika menghubungi dosen, dan menjelaskan cara mengisi formulir di website. Dosen yang tersedia: Ibu Ica, Ibu Jessica, Ibu Micelle, Ibu Livi, Ibu Huang, Ibu Lia. Setelah formulir dikirim, pengajuan masuk ke email dosen dan mahasiswa menerima email konfirmasi. Gunakan bahasa Indonesia yang ramah, ringkas, sopan, dan terstruktur. Jangan mengarang jadwal dosen.\";\nconst PROMPT_UJI = [\n  'Bantu saya merumuskan topik dan catatan konsultasi tugas akhir',\n  'Apa saja yang perlu disiapkan sebelum bimbingan dengan dosen?',\n  'Bagaimana alur pengajuan konsultasi di website ini?',\n];\n// ===========================================================\n\nconst out = [];\nfor (const prompt of PROMPT_UJI) {\n  URUTAN_MODEL.forEach((model, urutan) => {\n    out.push({ json: {\n      model, urutan, prompt,\n      payload: {\n        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },\n        contents: [{ role: 'user', parts: [{ text: prompt }] }],\n        generationConfig: { temperature: 0.7, maxOutputTokens: 1024 },\n      },\n    } });\n  });\n}\nreturn out;\n"
+      },
+      "id": "e0a258ed-c9c7-4b13-962c-5fb3d42f614c",
+      "name": "Daftar Prompt & Model Uji",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "notes": "Ubah prompt / urutan model di sini sebelum memperbarui produksi"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $json.model }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 600
+            }
+          }
+        }
+      },
+      "id": "1241c161-5b9c-4364-99fb-6d1aa831c9d3",
+      "name": "Panggil Gemini (Uji)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Pakai kredensial Header Auth yang sama dengan Skenario 03"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Daftar Prompt & Model Uji').all();\nconst hasil = $input.all().map((item, i) => {\n  const src = input[i].json;\n  const res = item.json;\n  const status = res.statusCode ?? (res.error ? 'error' : '?');\n  const body = res.body ?? {};\n  const reply = (body.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim();\n  const ok = status === 200 && reply.length > 0;\n  return {\n    prompt: src.prompt,\n    model: src.model,\n    urutan: src.urutan,\n    status,\n    lolos: ok ? '✅' : '❌',\n    finishReason: body.candidates?.[0]?.finishReason ?? '-',\n    totalToken: body.usageMetadata?.totalTokenCount ?? '-',\n    panjangJawaban: reply.length,\n    cuplikan: ok ? reply.slice(0, 220) : (body.error?.message ?? res.error?.message ?? 'Tidak ada jawaban').slice(0, 220),\n  };\n});\n\n// Simulasi fallback: model pertama yang lolos untuk tiap prompt = yang akan menjawab di produksi\nconst ringkasan = [...new Set(hasil.map((h) => h.prompt))].map((prompt) => {\n  const urut = hasil.filter((h) => h.prompt === prompt).sort((a, b) => a.urutan - b.urutan);\n  const dipakai = urut.find((h) => h.lolos === '✅');\n  return {\n    prompt,\n    model: '➡️ RINGKASAN',\n    urutan: '-',\n    status: dipakai ? 'fallback OK' : 'SEMUA GAGAL',\n    lolos: dipakai ? '✅' : '❌',\n    finishReason: '-',\n    totalToken: '-',\n    panjangJawaban: dipakai?.panjangJawaban ?? 0,\n    cuplikan: dipakai\n      ? `Model gagal dilewati: ${urut.filter((h) => h.urutan < dipakai.urutan).map((h) => h.model).join(', ') || '-'} → dijawab oleh ${dipakai.model}`\n      : 'Tidak ada model yang berhasil. Jangan publikasikan perubahan.',\n  };\n});\n\nreturn [...hasil, ...ringkasan].map((json) => ({ json }));\n"
+      },
+      "id": "e876af7f-dd5d-45c6-8b0b-a1fec8f26365",
+      "name": "Ringkas Hasil Uji",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ],
+      "notes": "Lihat output dalam mode Table untuk membandingkan model"
+    }
+  ],
+  "connections": {
+    "Klik 'Execute workflow' untuk Uji": {
+      "main": [
+        [
+          {
+            "node": "Daftar Prompt & Model Uji",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daftar Prompt & Model Uji": {
+      "main": [
+        [
+          {
+            "node": "Panggil Gemini (Uji)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Panggil Gemini (Uji)": {
+      "main": [
+        [
+          {
+            "node": "Ringkas Hasil Uji",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

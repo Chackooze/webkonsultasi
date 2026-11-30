@@ -1,0 +1,422 @@
+{
+  "name": "01 · Webhook — Pengajuan Konsultasi ke Email & Discord Dosen",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "konsultasi-mahasiswa",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "2096d32c-b4bd-4bfe-9297-b14bc6b33fc0",
+      "name": "Webhook Kirim Pengajuan",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "185336a9-e92e-46ce-b79e-7180282e1fa1",
+      "notes": "Dipanggil Netlify Function submit-consultation saat tombol 'Kirim pengajuan' ditekan"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================== KONFIGURASI (edit di sini) =====================\n// Email masing-masing dosen. Value dropdown website harus sama persis dengan key.\nconst DOSEN = {\n  'Ibu Ica':     'ica@ganti-email-dosen.ac.id',\n  'Ibu Jessica': 'jessica@ganti-email-dosen.ac.id',\n  'Ibu Micelle': 'micelle@ganti-email-dosen.ac.id',\n  'Ibu Livi':    'livi@ganti-email-dosen.ac.id',\n  'Ibu Huang':   'huang@ganti-email-dosen.ac.id',\n  'Ibu Lia':     'lia@ganti-email-dosen.ac.id',\n};\n// Alamat pengirim harus sama dengan akun SMTP yang dipakai di kredensial n8n\nconst PENGIRIM = 'Peer Polimedia <ganti.email.pengirim@gmail.com>';\n// Kosongkan ('') jika tidak memakai Discord\nconst DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/GANTI_ID/GANTI_TOKEN';\n// ======================================================================\n\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst shell = (title, inner) => `\n<div style=\"background:#f3f4f6;padding:24px;font-family:Arial,Helvetica,sans-serif\">\n  <div style=\"max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb\">\n    <div style=\"background:#05070a;padding:22px 26px;border-bottom:3px solid #17c1fe\">\n      <div style=\"color:#9ca3af;font-size:11px;letter-spacing:2px;text-transform:uppercase\">Peer Polimedia</div>\n      <div style=\"color:#ffffff;font-size:20px;font-weight:bold;margin-top:6px\">${title}</div>\n    </div>\n    <div style=\"padding:24px 26px;color:#111827;font-size:14px;line-height:1.6\">${inner}</div>\n    <div style=\"padding:14px 26px;border-top:1px solid #e5e7eb;color:#9ca3af;font-size:11px\">Email otomatis dari n8n · Politeknik Negeri Media Kreatif</div>\n  </div>\n</div>`;\nconst table = (rows) => '<table style=\"width:100%;border-collapse:collapse;margin:14px 0\">' +\n  rows.map(([k, v]) => `<tr><td style=\"padding:9px 0;border-bottom:1px solid #f0f0f0;color:#6b7280;width:38%;vertical-align:top\">${esc(k)}</td><td style=\"padding:9px 0;border-bottom:1px solid #f0f0f0;font-weight:bold\">${esc(v)}</td></tr>`).join('') +\n  '</table>';\nconst tglLabel = (iso) => {\n  const d = DateTime.fromISO(String(iso)).setLocale('id');\n  return d.isValid ? d.toFormat('cccc, d LLLL yyyy') : String(iso);\n};\n\nconst d = $json.body ?? $json;\nconst clean = (v, max = 1000) => String(v ?? '').trim().slice(0, max);\nconst data = {\n  studentName: clean(d.studentName, 100),\n  studentEmail: clean(d.studentEmail, 150).toLowerCase(),\n  lecturerName: clean(d.lecturerName, 120),\n  topic: clean(d.topic, 180),\n  date: clean(d.date, 10),\n  startTime: clean(d.startTime, 5),\n  endTime: clean(d.endTime, 5),\n  notes: clean(d.notes, 1000),\n};\n\nconst errors = [];\nconst missing = ['studentName', 'studentEmail', 'lecturerName', 'topic', 'date', 'startTime', 'endTime'].filter((k) => !data[k]);\nif (missing.length) errors.push(`Data belum lengkap: ${missing.join(', ')}.`);\nconst lecturerEmail = DOSEN[data.lecturerName];\nif (data.lecturerName && !lecturerEmail) errors.push('Dosen tidak terdaftar.');\nif (data.studentEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(data.studentEmail)) errors.push('Email mahasiswa tidak valid.');\nif (data.startTime && data.endTime && data.endTime <= data.startTime) errors.push('Jam selesai harus setelah jam mulai.');\nif (errors.length) return [{ json: { valid: false, error: errors.join(' ') } }];\n\nconst now = $now.setZone('Asia/Jakarta');\nconst requestId = 'KNS-' + now.toFormat('yyMMdd') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();\nconst tanggal = tglLabel(data.date);\nconst waktu = `${data.startTime}–${data.endTime} WIB`;\nconst notes = data.notes || 'Tidak ada catatan';\n\nconst detail = [\n  ['ID Pengajuan', requestId],\n  ['Nama mahasiswa', data.studentName],\n  ['Email mahasiswa', data.studentEmail],\n  ['Dosen', data.lecturerName],\n  ['Topik', data.topic],\n  ['Tanggal', tanggal],\n  ['Waktu', waktu],\n  ['Catatan', notes],\n];\n\nconst lecturerHtml = shell('Pengajuan konsultasi baru',\n  `<p>Yth. ${esc(data.lecturerName)},</p>\n   <p>Ada pengajuan jadwal konsultasi dari mahasiswa melalui website Peer Polimedia.</p>\n   ${table(detail)}\n   <p style=\"background:#eff9ff;border-left:3px solid #17c1fe;padding:10px 12px;font-size:13px\">Klik <b>Balas / Reply</b> pada email ini untuk menjawab langsung ke ${esc(data.studentName)} (${esc(data.studentEmail)}).</p>`);\n\nconst studentHtml = shell('Pengajuan konsultasi terkirim',\n  `<p>Halo ${esc(data.studentName)},</p>\n   <p>Pengajuan konsultasimu sudah dikirim ke email <b>${esc(data.lecturerName)}</b>. Status saat ini: <b>menunggu konfirmasi dosen</b>.</p>\n   ${table(detail)}\n   <p style=\"font-size:13px;color:#6b7280\">Simpan ID pengajuan ini. Dosen akan membalas ke email ini. Pengingat jadwal dikirim setiap Senin 08:00 WIB.</p>`);\n\nconst discordPayload = {\n  username: 'Konsultasi Peer Polimedia',\n  allowed_mentions: { parse: [] },\n  embeds: [{\n    title: '📚 Pengajuan Konsultasi Baru',\n    color: 0x17c1fe,\n    fields: [\n      { name: 'ID', value: requestId, inline: true },\n      { name: 'Dosen', value: data.lecturerName, inline: true },\n      { name: 'Mahasiswa', value: `${data.studentName} (${data.studentEmail})`, inline: false },\n      { name: 'Topik', value: data.topic, inline: false },\n      { name: 'Jadwal', value: `${tanggal} · ${waktu}`, inline: false },\n      { name: 'Catatan', value: notes.slice(0, 1000), inline: false },\n    ],\n    footer: { text: 'Email juga sudah dikirim ke dosen' },\n    timestamp: new Date().toISOString(),\n  }],\n};\n\nreturn [{ json: {\n  valid: true,\n  requestId,\n  submittedAt: now.toFormat('yyyy-MM-dd HH:mm:ss'),\n  ...data,\n  lecturerEmail,\n  fromEmail: PENGIRIM,\n  discordWebhookUrl: DISCORD_WEBHOOK_URL,\n  lecturerSubject: `[Konsultasi] ${data.studentName} — ${data.topic}`,\n  lecturerHtml,\n  studentSubject: `Pengajuan konsultasi terkirim (${requestId})`,\n  studentHtml,\n  discordPayload,\n} }];\n"
+      },
+      "id": "d82656af-ab25-43de-902e-202db3f736df",
+      "name": "Validasi & Siapkan Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "notes": "Edit daftar email dosen, alamat pengirim, dan URL Discord di bagian atas kode"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "7f975024-a80c-4be8-b38c-64a5e7e9702b",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b9ada1c2-78ba-427d-a968-7fe115e3d960",
+      "name": "Data valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.fromEmail }}",
+        "toEmail": "={{ $json.lecturerEmail }}",
+        "subject": "={{ $json.lecturerSubject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.lecturerHtml }}",
+        "options": {
+          "appendAttribution": false,
+          "replyTo": "={{ $json.studentEmail }}"
+        }
+      },
+      "id": "73e24955-a585-4961-bfe7-4e5d4f07448b",
+      "name": "Kirim Email ke Dosen",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        740,
+        80
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.fromEmail }}",
+        "toEmail": "={{ $json.studentEmail }}",
+        "subject": "={{ $json.studentSubject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.studentHtml }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "81fa07e0-9de9-4e4d-bf64-7ab8ac58b4e5",
+      "name": "Email Konfirmasi Mahasiswa",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        740,
+        260
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.discordWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.discordPayload) }}",
+        "options": {}
+      },
+      "id": "399a2b6b-a158-4999-a709-a8d854c9d6bc",
+      "name": "Notifikasi Discord Dosen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        440
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/GANTI_ID_SPREADSHEET/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pengajuan",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $json.requestId }}",
+            "submittedAt": "={{ $json.submittedAt }}",
+            "studentName": "={{ $json.studentName }}",
+            "studentEmail": "={{ $json.studentEmail }}",
+            "lecturerName": "={{ $json.lecturerName }}",
+            "lecturerEmail": "={{ $json.lecturerEmail }}",
+            "topic": "={{ $json.topic }}",
+            "date": "={{ $json.date }}",
+            "startTime": "={{ $json.startTime }}",
+            "endTime": "={{ $json.endTime }}",
+            "notes": "={{ $json.notes }}",
+            "status": "menunggu konfirmasi"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "submittedAt",
+              "displayName": "submittedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "studentName",
+              "displayName": "studentName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "studentEmail",
+              "displayName": "studentEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lecturerName",
+              "displayName": "lecturerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lecturerEmail",
+              "displayName": "lecturerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "startTime",
+              "displayName": "startTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "endTime",
+              "displayName": "endTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "adecd718-b161-49e2-8be4-976bddacf70b",
+      "name": "Simpan ke Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        740,
+        620
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Dipakai Skenario 02 (rekap Senin). Buat tab 'Pengajuan' dengan header dari template-sheet-pengajuan.csv"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: $json.error }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "2e6692f8-689e-472e-9ff4-d9251f101851",
+      "name": "Balas Website: Data Tidak Valid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, requestId: $('Validasi & Siapkan Email').first().json.requestId, message: 'Pengajuan terkirim ke email dosen.' }) }}",
+        "options": {}
+      },
+      "id": "8b9aedba-06f4-491a-b406-56ff25be0cef",
+      "name": "Balas Website: Sukses",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: 'Email ke dosen gagal dikirim. Coba lagi beberapa saat.' }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "440c4825-7f8a-4b93-b23b-404622c41c4d",
+      "name": "Balas Website: Email Gagal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Kirim Pengajuan": {
+      "main": [
+        [
+          {
+            "node": "Validasi & Siapkan Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validasi & Siapkan Email": {
+      "main": [
+        [
+          {
+            "node": "Data valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data valid?": {
+      "main": [
+        [
+          {
+            "node": "Kirim Email ke Dosen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Konfirmasi Mahasiswa",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notifikasi Discord Dosen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Simpan ke Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas Website: Data Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Email ke Dosen": {
+      "main": [
+        [
+          {
+            "node": "Balas Website: Sukses",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas Website: Email Gagal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

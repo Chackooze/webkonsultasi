@@ -1,35 +1,66 @@
+const DOSEN = ["Ibu Ica", "Ibu Jessica", "Ibu Micelle", "Ibu Livi", "Ibu Huang", "Ibu Lia"];
+
 const form = document.getElementById("consultation-form");
 const statusBox = document.getElementById("form-status");
 const dateInput = document.getElementById("date");
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// Batasi tanggal agar mahasiswa tidak memilih tanggal yang sudah lewat (zona lokal browser).
+// Tanggal minimum = hari ini (zona lokal browser).
 const now = new Date();
 const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 dateInput.min = localToday;
 
+// Animasi muncul saat di-scroll
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("in");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+function setStatus(message, type = "") {
+  statusBox.className = `form-status ${type}`.trim();
+  statusBox.textContent = message;
+}
+
+form.addEventListener("input", (e) => e.target.classList?.remove("is-invalid"));
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  statusBox.className = "form-status";
-  statusBox.textContent = "";
+  setStatus("");
+
+  // Validasi bawaan browser + tandai kolom yang kosong
+  const invalid = [...form.querySelectorAll("input, select, textarea")].filter((el) => !el.checkValidity());
+  form.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+  if (invalid.length) {
+    invalid.forEach((el) => el.classList.add("is-invalid"));
+    invalid[0].focus();
+    setStatus("Lengkapi kolom yang wajib diisi dengan format yang benar.", "error");
+    return;
+  }
 
   const data = Object.fromEntries(new FormData(form).entries());
+  if (!DOSEN.includes(data.lecturerName)) {
+    setStatus("Silakan pilih dosen dari daftar.", "error");
+    return;
+  }
   if (data.endTime <= data.startTime) {
-    statusBox.className = "form-status error";
-    statusBox.textContent = "Jam selesai harus setelah jam mulai.";
+    setStatus("Jam selesai harus setelah jam mulai.", "error");
     return;
   }
   if (data.date < localToday) {
-    statusBox.className = "form-status error";
-    statusBox.textContent = "Tanggal konsultasi tidak boleh sudah lewat.";
+    setStatus("Tanggal konsultasi tidak boleh sudah lewat.", "error");
     return;
   }
 
   const button = form.querySelector("button[type='submit']");
   button.disabled = true;
   button.querySelector("span").textContent = "Mengirim pengajuan...";
-  statusBox.textContent = "Sedang mengirim pengajuan ke dosen...";
+  setStatus(`Mengirim email pengajuan ke ${data.lecturerName}...`);
 
   try {
     const response = await fetch("/.netlify/functions/submit-consultation", {
@@ -40,20 +71,21 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Pengajuan gagal dikirim. Silakan coba lagi.");
 
-    statusBox.className = "form-status success";
-    statusBox.textContent = `Pengajuan berhasil dikirim. ID: ${result.requestId}. Status: menunggu konfirmasi dosen.`;
+    setStatus(
+      `Terkirim ke email ${data.lecturerName}. ID: ${result.requestId || "-"}. Cek inbox ${data.studentEmail} untuk konfirmasi.`,
+      "success"
+    );
     form.reset();
     dateInput.min = localToday;
   } catch (error) {
-    statusBox.className = "form-status error";
-    statusBox.textContent = error.message || "Terjadi kesalahan koneksi.";
+    setStatus(error.message || "Terjadi kesalahan koneksi.", "error");
   } finally {
     button.disabled = false;
     button.querySelector("span").textContent = "Kirim pengajuan";
   }
 });
 
-// === Logika Chatbot Sementara (Memori Sesi Browser) ===
+// === Chatbot Sementara (riwayat hanya di memori browser) ===
 const chatToggle = document.getElementById("chat-toggle");
 const chatWindow = document.getElementById("chat-window");
 const chatClose = document.getElementById("chat-close");
@@ -63,16 +95,17 @@ const chatForm = document.getElementById("chat-form");
 const chatInput = document.getElementById("chat-input");
 const chatSend = document.getElementById("chat-send");
 const chatSuggestions = document.getElementById("chat-suggestions");
+const openChatBtn = document.getElementById("open-chat");
 
-// Disimpan hanya di RAM browser (hilang otomatis saat refresh/tutup tab)
 let chatHistory = [];
 
 function escapeHtml(text) {
-  return text
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, "\"");
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function formatBotText(text) {
@@ -84,11 +117,8 @@ function formatBotText(text) {
 function appendBubble(text, type = "bot") {
   const div = document.createElement("div");
   div.className = `chat-msg ${type}`;
-  if (type === "bot") {
-    div.innerHTML = formatBotText(text);
-  } else {
-    div.textContent = text;
-  }
+  if (type.startsWith("bot")) div.innerHTML = formatBotText(text);
+  else div.textContent = text;
   chatMessages.appendChild(div);
   chatMessages.scrollTop = chatMessages.scrollHeight;
   return div;
@@ -97,10 +127,7 @@ function appendBubble(text, type = "bot") {
 function initTemporaryChat() {
   chatHistory = [];
   chatMessages.innerHTML = "";
-  appendBubble(
-    "Halo! Saya asisten sementara Peer Polimedia. Ada yang bisa dibantu untuk menyiapkan topik atau catatan konsultasi dosen?",
-    "bot"
-  );
+  appendBubble("Halo! Saya Asisten Mahasiswa Peer Polimedia. Ada yang bisa dibantu untuk menyiapkan topik atau catatan konsultasi dosen?");
 }
 
 function toggleChat(forceOpen) {
@@ -121,7 +148,6 @@ async function sendChatMessage(userText) {
   chatInput.value = "";
   chatInput.disabled = true;
   chatSend.disabled = true;
-
   const typingBubble = appendBubble("Mengetik...", "bot typing");
 
   try {
@@ -130,19 +156,14 @@ async function sendChatMessage(userText) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ history: chatHistory })
     });
-
     const result = await response.json().catch(() => ({}));
     typingBubble.remove();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Gagal menghubungi asisten AI.");
-    }
+    if (!response.ok || !result.reply) throw new Error(result.error || "Gagal menghubungi asisten AI.");
 
     appendBubble(result.reply, "bot");
     chatHistory.push({ role: "model", parts: [{ text: result.reply }] });
   } catch (error) {
     typingBubble.remove();
-    // Hapus pesan user terakhir dari konteks jika request gagal
     chatHistory.pop();
     appendBubble(error.message || "Koneksi bermasalah. Silakan coba lagi.", "error");
   } finally {
@@ -155,6 +176,7 @@ async function sendChatMessage(userText) {
 chatToggle.addEventListener("click", () => toggleChat());
 chatClose.addEventListener("click", () => toggleChat(false));
 chatReset.addEventListener("click", () => initTemporaryChat());
+openChatBtn?.addEventListener("click", () => toggleChat(true));
 
 chatForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -163,9 +185,7 @@ chatForm.addEventListener("submit", (e) => {
 
 chatSuggestions.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-prompt]");
-  if (btn && !chatSend.disabled) {
-    sendChatMessage(btn.dataset.prompt);
-  }
+  if (btn && !chatSend.disabled) sendChatMessage(btn.dataset.prompt);
 });
 
 initTemporaryChat();

@@ -3,61 +3,117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#166534">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="Peer Polimedia - Pengajuan jadwal konsultasi mahasiswa dengan dosen.">
   <title>Peer Polimedia — Konsultasi Dosen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip" href="#formulir">Langsung ke formulir</a>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+
   <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-mark">P</span>
-      <span>Peer <b>Polimedia</b></span>
+    <a class="brand" href="#top" aria-label="Peer Polimedia beranda">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><path d="M4 28 L16 4 L28 28 L16 20 Z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">Peer <em>Polimedia</em></span>
     </a>
-    <span class="top-note"><span class="live-dot"></span> Portal konsultasi mahasiswa</span>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#alur">Alur</a>
+      <a href="#formulir">Formulir</a>
+      <a href="#skenario">Skenario</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="#formulir">Ajukan konsultasi</a>
   </header>
 
-  <main class="layout">
-    <section class="intro">
-      <div class="eyebrow"><span></span> STUDENT CONSULTATION PORTAL</div>
-      <h1>Atur jadwal.<br><em>Mulai diskusi.</em></h1>
-      <p>Ajukan jadwal konsultasi dengan dosen secara praktis. Pengajuan akan diteruskan ke Discord dosen untuk ditinjau.</p>
-      <div class="steps">
-        <div class="step"><span>01</span><div><b>Isi formulir</b><small>Lengkapi informasi konsultasi.</small></div></div>
-        <div class="step"><span>02</span><div><b>Kirim pengajuan</b><small>Notifikasi dikirim ke Discord dosen.</small></div></div>
-        <div class="step"><span>03</span><div><b>Tunggu konfirmasi</b><small>Dosen menghubungi untuk konfirmasi.</small></div></div>
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <p class="kicker reveal">Student Consultation Portal · Polimedia</p>
+      <h1 class="reveal">Atur jadwal,<br><em>mulai diskusi.</em></h1>
+      <p class="hero-sub reveal">Ajukan konsultasi dengan dosen dalam satu formulir. Pengajuanmu langsung dikirim ke <b>email</b> dan Discord dosen melalui otomasi n8n.</p>
+      <a class="btn btn-ghost reveal" href="#formulir">Mulai pengajuan <span aria-hidden="true">↓</span></a>
+
+      <div class="lecturers reveal" aria-label="Daftar dosen">
+        <span>Ibu Ica</span><span>Ibu Jessica</span><span>Ibu Micelle</span>
+        <span>Ibu Livi</span><span>Ibu Huang</span><span>Ibu Lia</span>
       </div>
-      <div class="intro-foot">POLITEKNIK NEGERI MEDIA KREATIF</div>
     </section>
 
-    <section class="form-card">
-      <div class="form-heading">
-        <div>
-          <div class="eyebrow">FORMULIR PENGAJUAN</div>
-          <h2>Jadwalkan konsultasi</h2>
-          <p>Isi detail di bawah ini dengan benar.</p>
-        </div>
-        <div class="calendar-icon" aria-hidden="true">▦</div>
+    <!-- ALUR -->
+    <section class="section" id="alur">
+      <div class="section-head reveal">
+        <p class="kicker">Cara kerja</p>
+        <h2>Empat langkah, <em>tanpa ribet.</em></h2>
+      </div>
+      <div class="process">
+        <article class="process-item reveal">
+          <span class="num">01</span>
+          <h3>Pilih <em>dosen.</em></h3>
+          <p>Tentukan dosen tujuan dari daftar, lalu isi topik dan waktu konsultasi.</p>
+        </article>
+        <article class="process-item reveal">
+          <span class="num">02</span>
+          <h3>Kirim <em>pengajuan.</em></h3>
+          <p>Saat tombol ditekan, n8n mengirim email ke dosen dan notifikasi ke Discord.</p>
+        </article>
+        <article class="process-item reveal">
+          <span class="num">03</span>
+          <h3>Cek <em>inbox.</em></h3>
+          <p>Kamu menerima email konfirmasi berisi ID pengajuan sebagai bukti.</p>
+        </article>
+        <article class="process-item reveal">
+          <span class="num">04</span>
+          <h3>Tunggu <em>balasan.</em></h3>
+          <p>Dosen membalas langsung ke emailmu. Rekap jadwal dikirim tiap Senin 08:00 WIB.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FORMULIR -->
+    <section class="section form-section" id="formulir">
+      <div class="form-intro reveal">
+        <p class="kicker">Formulir pengajuan</p>
+        <h2>Jadwalkan <em>konsultasi.</em></h2>
+        <p>Isi data dengan benar. Email dosen dikirim otomatis begitu kamu menekan <b>Kirim pengajuan</b>.</p>
+        <ul class="facts">
+          <li><span>Zona waktu</span><b>WIB (UTC+7)</b></li>
+          <li><span>Dikirim ke</span><b>Email + Discord dosen</b></li>
+          <li><span>Konfirmasi</span><b>Email ke mahasiswa</b></li>
+        </ul>
       </div>
 
-      <form id="consultation-form">
+      <form id="consultation-form" class="form-box reveal" novalidate>
         <div class="field-grid">
           <label class="field">
             <span>Nama mahasiswa <i>*</i></span>
-            <input name="studentName" placeholder="Nama lengkap" maxlength="100" required>
+            <input name="studentName" placeholder="Nama lengkap" maxlength="100" autocomplete="name" required>
           </label>
           <label class="field">
             <span>Email mahasiswa <i>*</i></span>
-            <input type="email" name="studentEmail" placeholder="nama@email.com" maxlength="150" required>
+            <input type="email" name="studentEmail" placeholder="nama@email.com" maxlength="150" autocomplete="email" required>
           </label>
         </div>
 
         <label class="field">
           <span>Nama dosen <i>*</i></span>
-          <input name="lecturerName" placeholder="Nama dosen yang dituju" maxlength="120" required>
+          <div class="select-wrap">
+            <select name="lecturerName" id="lecturerName" required>
+              <option value="" disabled selected>Pilih dosen tujuan</option>
+              <option value="Ibu Ica">Ibu Ica</option>
+              <option value="Ibu Jessica">Ibu Jessica</option>
+              <option value="Ibu Micelle">Ibu Micelle</option>
+              <option value="Ibu Livi">Ibu Livi</option>
+              <option value="Ibu Huang">Ibu Huang</option>
+              <option value="Ibu Lia">Ibu Lia</option>
+            </select>
+          </div>
         </label>
 
         <label class="field">
@@ -74,7 +130,7 @@
             <span>Waktu konsultasi <i>*</i></span>
             <div class="time-fields">
               <input type="time" name="startTime" aria-label="Jam mulai" required>
-              <span>—</span>
+              <span aria-hidden="true">—</span>
               <input type="time" name="endTime" aria-label="Jam selesai" required>
             </div>
           </div>
@@ -85,13 +141,70 @@
           <textarea name="notes" rows="3" maxlength="1000" placeholder="Jelaskan hal yang ingin dibahas saat konsultasi..."></textarea>
         </label>
 
-        <div class="notice"><span>ⓘ</span><p>Pengajuan belum berarti jadwal disetujui. Silakan tunggu konfirmasi dari dosen melalui Discord atau kontak yang diberikan.</p></div>
-        <button class="submit-btn" type="submit"><span>Kirim pengajuan</span><b>→</b></button>
+        <p class="notice">Pengajuan belum berarti jadwal disetujui. Dosen akan membalas melalui email yang kamu isi.</p>
+        <button class="btn btn-primary submit-btn" type="submit"><span>Kirim pengajuan</span><b aria-hidden="true">→</b></button>
         <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
-        <p class="required-note"><i>*</i> Wajib diisi · Zona waktu: WIB (UTC+7)</p>
       </form>
     </section>
+
+    <!-- SKENARIO -->
+    <section class="section" id="skenario">
+      <div class="section-head reveal">
+        <p class="kicker">Otomasi n8n</p>
+        <h2>Skenario &amp; <em>trigger.</em></h2>
+        <p class="section-sub">Setiap skenario punya workflow n8n sendiri yang siap di-import dari folder <code>otomasi/</code>.</p>
+      </div>
+
+      <div class="scenario-table reveal" role="table" aria-label="Skenario otomasi">
+        <div class="row head" role="row">
+          <span role="columnheader">No</span>
+          <span role="columnheader">Skenario</span>
+          <span role="columnheader">Trigger</span>
+          <span role="columnheader">Alasan berbasis kriteria</span>
+        </div>
+        <div class="row" role="row">
+          <span class="num" role="cell">01</span>
+          <span role="cell"><b>Pengajuan konsultasi</b> mahasiswa diteruskan ke email &amp; Discord dosen saat menekan "Kirim pengajuan"</span>
+          <span role="cell"><em class="tag">Webhook</em></span>
+          <span role="cell">Data pengajuan diteruskan seketika ke dosen tepat saat tombol "Kirim pengajuan" ditekan.</span>
+        </div>
+        <div class="row" role="row">
+          <span class="num" role="cell">02</span>
+          <span role="cell"><b>Rekap jadwal</b> konsultasi dan pengingat bimbingan ke dosen/mahasiswa tiap Senin 08:00 WIB</span>
+          <span role="cell"><em class="tag">Schedule</em></span>
+          <span role="cell">Rangkuman jadwal terkirim otomatis dan berulang pada waktu tertentu sesuai zona WIB, berjalan mandiri tanpa menunggu interaksi pengguna.</span>
+        </div>
+        <div class="row" role="row">
+          <span class="num" role="cell">03</span>
+          <span role="cell"><b>Pesan mahasiswa</b> di chatbot Asisten Mahasiswa dijawab otomatis lewat Gemini API</span>
+          <span role="cell"><em class="tag">Webhook</em></span>
+          <span role="cell">Memberi jawaban seketika pada sesi chat sementara begitu pesan dikirim, serta menjaga efisiensi karena hanya aktif saat ada chat masuk.</span>
+        </div>
+        <div class="row" role="row">
+          <span class="num" role="cell">04</span>
+          <span role="cell"><b>Menguji respons prompt</b> chatbot Gemini dan perpindahan model cadangan sebelum dipublikasikan</span>
+          <span role="cell"><em class="tag tag-muted">Manual</em></span>
+          <span role="cell">Menguji respons chatbot dan pembaruan model seperti Gemini 3.5 secara manual, sehingga aman diuji tanpa memengaruhi tampilan produksi.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section cta" id="kontak">
+      <h2 class="reveal">Ada yang ingin <em>didiskusikan?</em></h2>
+      <p class="reveal">Siapkan topikmu bersama Asisten Mahasiswa, lalu kirim pengajuan ke dosen.</p>
+      <div class="cta-actions reveal">
+        <a class="btn btn-primary" href="#formulir">Ajukan konsultasi</a>
+        <button class="btn btn-ghost" type="button" id="open-chat">Tanya Asisten</button>
+      </div>
+    </section>
   </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Peer Polimedia</span>
+    <span>Politeknik Negeri Media Kreatif</span>
+    <span>Designed for academic collaboration</span>
+  </footer>
 
   <!-- Widget Chatbot Sementara Mahasiswa -->
   <div class="chat-widget" id="chat-widget">
@@ -100,8 +213,8 @@
         <div class="chat-title">
           <span class="chat-badge">AI</span>
           <div>
-            <strong>Asisten Mahasiswa</strong>
-            <small>Sesi sementara · Hilang saat refresh</small>
+            <strong>Asisten <em>Mahasiswa</em></strong>
+            <small>Sesi sementara · hilang saat refresh</small>
           </div>
         </div>
         <div class="chat-actions">
@@ -119,25 +232,17 @@
       </div>
 
       <form class="chat-input-area" id="chat-form">
-        <input
-          type="text"
-          id="chat-input"
-          placeholder="Tanya seputar konsultasi..."
-          maxlength="500"
-          autocomplete="off"
-          required
-        >
+        <input type="text" id="chat-input" placeholder="Tanya seputar konsultasi..." maxlength="500" autocomplete="off" required>
         <button type="submit" id="chat-send" aria-label="Kirim pesan">→</button>
       </form>
     </div>
 
     <button type="button" class="chat-toggle" id="chat-toggle" aria-expanded="false" aria-controls="chat-window">
-      <span class="chat-toggle-icon">💬</span>
+      <span class="chat-dot" aria-hidden="true"></span>
       <span>Tanya Asisten</span>
     </button>
   </div>
 
-  <footer><span>© <span id="year"></span> Peer Polimedia</span><span>Designed for academic collaboration</span></footer>
   <script src="script.js"></script>
 </body>
 </html>

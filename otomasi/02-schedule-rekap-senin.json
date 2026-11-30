@@ -1,0 +1,198 @@
+{
+  "name": "02 · Schedule — Rekap Jadwal & Pengingat Bimbingan (Senin 08:00 WIB)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "254bba7b-3a91-4c3e-957d-d636d053feb3",
+      "name": "Setiap Senin 08:00 WIB",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "notes": "Zona waktu workflow = Asia/Jakarta (Settings workflow)"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/GANTI_ID_SPREADSHEET/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pengajuan",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "333ac74b-7e74-4382-aae2-c63b07a420cf",
+      "name": "Ambil Data Pengajuan",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===================== KONFIGURASI =====================\nconst DOSEN = {\n  'Ibu Ica':     'ica@ganti-email-dosen.ac.id',\n  'Ibu Jessica': 'jessica@ganti-email-dosen.ac.id',\n  'Ibu Micelle': 'micelle@ganti-email-dosen.ac.id',\n  'Ibu Livi':    'livi@ganti-email-dosen.ac.id',\n  'Ibu Huang':   'huang@ganti-email-dosen.ac.id',\n  'Ibu Lia':     'lia@ganti-email-dosen.ac.id',\n};\n// Alamat pengirim harus sama dengan akun SMTP yang dipakai di kredensial n8n\nconst PENGIRIM = 'Peer Polimedia <ganti.email.pengirim@gmail.com>';\n// Kosongkan ('') jika tidak memakai Discord\nconst DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/GANTI_ID/GANTI_TOKEN';\n// =======================================================\n\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst shell = (title, inner) => `\n<div style=\"background:#f3f4f6;padding:24px;font-family:Arial,Helvetica,sans-serif\">\n  <div style=\"max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb\">\n    <div style=\"background:#05070a;padding:22px 26px;border-bottom:3px solid #17c1fe\">\n      <div style=\"color:#9ca3af;font-size:11px;letter-spacing:2px;text-transform:uppercase\">Peer Polimedia</div>\n      <div style=\"color:#ffffff;font-size:20px;font-weight:bold;margin-top:6px\">${title}</div>\n    </div>\n    <div style=\"padding:24px 26px;color:#111827;font-size:14px;line-height:1.6\">${inner}</div>\n    <div style=\"padding:14px 26px;border-top:1px solid #e5e7eb;color:#9ca3af;font-size:11px\">Email otomatis dari n8n · Politeknik Negeri Media Kreatif</div>\n  </div>\n</div>`;\nconst table = (rows) => '<table style=\"width:100%;border-collapse:collapse;margin:14px 0\">' +\n  rows.map(([k, v]) => `<tr><td style=\"padding:9px 0;border-bottom:1px solid #f0f0f0;color:#6b7280;width:38%;vertical-align:top\">${esc(k)}</td><td style=\"padding:9px 0;border-bottom:1px solid #f0f0f0;font-weight:bold\">${esc(v)}</td></tr>`).join('') +\n  '</table>';\nconst tglLabel = (iso) => {\n  const d = DateTime.fromISO(String(iso)).setLocale('id');\n  return d.isValid ? d.toFormat('cccc, d LLLL yyyy') : String(iso);\n};\n\n// Sheets bisa mengembalikan tanggal sebagai teks ISO, d/M/yyyy, atau serial number\nconst toDate = (v) => {\n  if (typeof v === 'number') return DateTime.fromObject({ year: 1899, month: 12, day: 30 }, { zone: 'Asia/Jakarta' }).plus({ days: v });\n  const s = String(v ?? '').trim();\n  let d = DateTime.fromISO(s, { zone: 'Asia/Jakarta' });\n  if (!d.isValid) d = DateTime.fromFormat(s, 'd/M/yyyy', { zone: 'Asia/Jakarta' });\n  return d;\n};\n\nconst today = $now.setZone('Asia/Jakarta').startOf('day');\nconst end = today.plus({ days: 6 }).endOf('day');\nconst periode = `${today.setLocale('id').toFormat('d LLL')} – ${end.setLocale('id').toFormat('d LLL yyyy')}`;\n\nconst jadwal = $input.all()\n  .map((i) => i.json)\n  .filter((r) => r.requestId && !/batal|tolak/i.test(String(r.status ?? '')))\n  .map((r) => ({ ...r, _d: toDate(r.date) }))\n  .filter((r) => r._d.isValid && r._d >= today && r._d <= end)\n  .sort((a, b) => (a._d.toMillis() - b._d.toMillis()) || String(a.startTime).localeCompare(String(b.startTime)));\n\nconst rowsHtml = (list, withLecturer) => '<table style=\"width:100%;border-collapse:collapse;font-size:13px\">' +\n  '<tr style=\"background:#f9fafb\">' + ['Tanggal', 'Waktu', withLecturer ? 'Dosen' : 'Mahasiswa', 'Topik'].map((h) => `<th align=\"left\" style=\"padding:8px;border-bottom:1px solid #e5e7eb\">${h}</th>`).join('') + '</tr>' +\n  list.map((r) => `<tr><td style=\"padding:8px;border-bottom:1px solid #f0f0f0\">${esc(tglLabel(r._d.toISODate()))}</td><td style=\"padding:8px;border-bottom:1px solid #f0f0f0\">${esc(r.startTime)}–${esc(r.endTime)}</td><td style=\"padding:8px;border-bottom:1px solid #f0f0f0\">${esc(withLecturer ? r.lecturerName : r.studentName)}</td><td style=\"padding:8px;border-bottom:1px solid #f0f0f0\">${esc(r.topic)}</td></tr>`).join('') +\n  '</table>';\n\nconst out = [];\nconst group = (key) => jadwal.reduce((m, r) => ((m[r[key]] ??= []).push(r), m), {});\n\n// Rekap untuk setiap dosen\nfor (const [nama, list] of Object.entries(group('lecturerName'))) {\n  const to = list[0].lecturerEmail || DOSEN[nama];\n  if (!to) continue;\n  out.push({ json: {\n    jenis: 'email', fromEmail: PENGIRIM, toEmail: to,\n    subject: `Rekap konsultasi minggu ini (${periode}) — ${list.length} jadwal`,\n    html: shell('Rekap jadwal konsultasi', `<p>Yth. ${esc(nama)},</p><p>Berikut jadwal konsultasi mahasiswa periode <b>${esc(periode)}</b>:</p>${rowsHtml(list, false)}`),\n  } });\n}\n\n// Pengingat untuk setiap mahasiswa\nfor (const [mail, list] of Object.entries(group('studentEmail'))) {\n  if (!mail) continue;\n  out.push({ json: {\n    jenis: 'email', fromEmail: PENGIRIM, toEmail: mail,\n    subject: `Pengingat bimbingan minggu ini (${periode})`,\n    html: shell('Pengingat bimbingan', `<p>Halo ${esc(list[0].studentName)},</p><p>Kamu punya jadwal konsultasi minggu ini. Siapkan materi dan datang tepat waktu.</p>${rowsHtml(list, true)}`),\n  } });\n}\n\n// Ringkasan ke Discord\nif (DISCORD_WEBHOOK_URL) {\n  const perDosen = Object.entries(group('lecturerName')).map(([n, l]) => `• **${n}**: ${l.length} jadwal`).join('\\n') || 'Tidak ada jadwal konsultasi minggu ini.';\n  out.push({ json: {\n    jenis: 'discord', discordWebhookUrl: DISCORD_WEBHOOK_URL,\n    discordPayload: { username: 'Konsultasi Peer Polimedia', allowed_mentions: { parse: [] },\n      embeds: [{ title: `🗓️ Rekap Konsultasi ${periode}`, color: 0x0c477f, description: perDosen,\n        footer: { text: `Total ${jadwal.length} jadwal · dikirim otomatis Senin 08:00 WIB` } }] },\n  } });\n}\n\nreturn out;\n"
+      },
+      "id": "5ea3c3c3-03aa-4d99-8878-13c788eaa0bf",
+      "name": "Susun Rekap & Pengingat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "26e74811-2723-4a4f-952e-da5d543676eb",
+              "leftValue": "={{ $json.jenis }}",
+              "rightValue": "email",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d9b99162-8c79-4f7b-a512-c9e7d9ec3c00",
+      "name": "Email atau Discord?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.fromEmail }}",
+        "toEmail": "={{ $json.toEmail }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ead400ad-0351-41bb-a3bb-268ba2b96bf3",
+      "name": "Kirim Rekap & Pengingat",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        980,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.discordWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.discordPayload) }}",
+        "options": {}
+      },
+      "id": "5a69bbca-bd01-43e0-801f-f73eb283396b",
+      "name": "Ringkasan ke Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        420
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Setiap Senin 08:00 WIB": {
+      "main": [
+        [
+          {
+            "node": "Ambil Data Pengajuan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Data Pengajuan": {
+      "main": [
+        [
+          {
+            "node": "Susun Rekap & Pengingat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Susun Rekap & Pengingat": {
+      "main": [
+        [
+          {
+            "node": "Email atau Discord?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email atau Discord?": {
+      "main": [
+        [
+          {
+            "node": "Kirim Rekap & Pengingat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ringkasan ke Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
