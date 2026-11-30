@@ -189,3 +189,23 @@ chatSuggestions.addEventListener("click", (e) => {
 });
 
 initTemporaryChat();
+
+// Klik kartu dosen → pilih dosen di formulir lalu scroll ke formulir
+const lecturerSelect = document.getElementById("lecturerName");
+const lecturerCards = document.querySelectorAll(".lecturer-card");
+
+function highlightLecturer(name) {
+  lecturerCards.forEach((card) => card.classList.toggle("selected", card.dataset.dosen === name));
+}
+
+lecturerCards.forEach((card) => {
+  card.addEventListener("click", () => {
+    lecturerSelect.value = card.dataset.dosen;
+    lecturerSelect.classList.remove("is-invalid");
+    highlightLecturer(card.dataset.dosen);
+    document.getElementById("formulir").scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => form.querySelector("[name='topic']").focus({ preventScroll: true }), 600);
+  });
+});
+lecturerSelect.addEventListener("change", () => highlightLecturer(lecturerSelect.value));
+form.addEventListener("reset", () => highlightLecturer(""));
