@@ -3,31 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Peer Polimedia - Pengajuan jadwal konsultasi mahasiswa dengan dosen.">
+  <meta name="theme-color" content="#F6EEE3">
+  <meta name="description" content="Peer Polimedia - Pengajuan jadwal konsultasi mahasiswa dengan dosen Politeknik Negeri Media Kreatif.">
   <title>Peer Polimedia — Konsultasi Dosen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip" href="#formulir">Langsung ke formulir</a>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="glow" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="Peer Polimedia beranda">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="30" height="30"><path d="M4 28 L16 4 L28 28 L16 20 Z" fill="currentColor"/></svg>
-      </span>
-      <span class="brand-text">Peer <em>Polimedia</em></span>
+    <a class="brand" href="#top" aria-label="Peer Polimedia, ke atas halaman">
+      <svg class="brand-mark" viewBox="0 0 140 140" width="30" height="30" aria-hidden="true">
+        <g fill="#F1DCD7" stroke="#7A1E35" stroke-width="6">
+          <ellipse cx="70" cy="44" rx="20" ry="28"/>
+          <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(72 70 68)"/>
+          <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(144 70 68)"/>
+          <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(216 70 68)"/>
+          <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(288 70 68)"/>
+        </g>
+        <circle cx="70" cy="68" r="12" fill="#7A1E35"/>
+      </svg>
+      <span class="brand-text">Peer Polimedia</span>
     </a>
     <nav class="nav" aria-label="Navigasi utama">
       <a href="#dosen">Dosen</a>
       <a href="#alur">Alur</a>
       <a href="#formulir">Formulir</a>
-      <a href="#kontak">Kontak</a>
+      <a href="#asisten">Asisten</a>
     </nav>
     <a class="btn btn-primary btn-sm" href="#formulir">Ajukan konsultasi</a>
   </header>
@@ -35,50 +40,92 @@
   <main id="top">
     <!-- HERO -->
     <section class="hero">
-      <p class="kicker reveal">Student Consultation Portal · Polimedia</p>
-      <h1 class="reveal">Atur jadwal,<br><em>mulai diskusi.</em></h1>
-      <p class="hero-sub reveal">Ajukan konsultasi dengan dosen dalam satu formulir. Pengajuanmu langsung dikirim ke <b>email</b> dan Discord dosen melalui otomasi n8n.</p>
-      <a class="btn btn-ghost reveal" href="#formulir">Mulai pengajuan <span aria-hidden="true">↓</span></a>
+      <div class="hero-copy">
+        <p class="kicker reveal">Konsultasi dosen · Polimedia</p>
+        <h1 class="reveal">Atur jadwal konsultasi, tanpa bolak-balik chat.</h1>
+        <p class="hero-sub reveal">Ajukan konsultasi dalam satu formulir. Pengajuanmu langsung dikirim ke email dosen, dan kamu menerima konfirmasi beserta ID pengajuan.</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#formulir">Ajukan konsultasi</a>
+          <a class="btn btn-ghost" href="#asisten">Siapkan topik dulu</a>
+        </div>
+      </div>
 
+      <div class="hero-visual reveal" aria-hidden="true">
+        <svg class="peony" viewBox="0 0 140 140">
+          <path d="M70 118 C 52 128, 30 122, 20 108 C 38 104, 56 108, 70 118 Z" fill="#E4D3C7" stroke="#7A1E35" stroke-width="1.2"/>
+          <path d="M70 118 C 90 130, 112 120, 122 104 C 102 102, 84 108, 70 118 Z" fill="#E4D3C7" stroke="#7A1E35" stroke-width="1.2"/>
+          <g fill="#F1DCD7" stroke="#7A1E35" stroke-width="1.3">
+            <ellipse cx="70" cy="44" rx="20" ry="28"/>
+            <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(60 70 68)"/>
+            <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(120 70 68)"/>
+            <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(180 70 68)"/>
+            <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(240 70 68)"/>
+            <ellipse cx="70" cy="44" rx="20" ry="28" transform="rotate(300 70 68)"/>
+          </g>
+          <g fill="#E6BDB5" stroke="#7A1E35" stroke-width="1.2">
+            <ellipse cx="70" cy="54" rx="12" ry="16"/>
+            <ellipse cx="70" cy="54" rx="12" ry="16" transform="rotate(72 70 68)"/>
+            <ellipse cx="70" cy="54" rx="12" ry="16" transform="rotate(144 70 68)"/>
+            <ellipse cx="70" cy="54" rx="12" ry="16" transform="rotate(216 70 68)"/>
+            <ellipse cx="70" cy="54" rx="12" ry="16" transform="rotate(288 70 68)"/>
+          </g>
+          <circle cx="70" cy="68" r="8" fill="#7A1E35"/>
+        </svg>
+        <div class="ticket">
+          <p class="ticket-label">Contoh pengajuan terkirim</p>
+          <p class="ticket-id">KNS-0000</p>
+          <dl>
+            <div><dt>Dosen</dt><dd>Ibu Ica</dd></div>
+            <div><dt>Topik</dt><dd>Bimbingan tugas akhir</dd></div>
+            <div><dt>Status</dt><dd>Menunggu balasan dosen</dd></div>
+          </dl>
+        </div>
+      </div>
     </section>
 
-    <!-- DOSEN KONSELOR -->
+    <ul class="facts-strip" aria-label="Yang terjadi setelah kamu mengirim">
+      <li><b>Email ke dosen</b><span>Dikirim otomatis saat kamu menekan Kirim</span></li>
+      <li><b>Konfirmasi + ID</b><span>Masuk ke emailmu sebagai bukti pengajuan</span></li>
+      <li><b>Rekap tiap Senin</b><span>Jadwal 7 hari ke depan, pukul 08.00 WIB</span></li>
+    </ul>
+
+    <!-- DOSEN -->
     <section class="section" id="dosen">
       <div class="section-head reveal">
         <p class="kicker">Dosen konselor</p>
-        <h2>Pilih dosen, <em>mulai bicara.</em></h2>
+        <h2>Pilih dosen, mulai bicara.</h2>
         <p class="section-sub">Klik salah satu dosen untuk langsung mengisi formulir pengajuan.</p>
       </div>
       <div class="lecturer-grid" id="lecturer-grid">
         <button type="button" class="lecturer-card reveal" data-dosen="Ibu Ica">
           <span class="photo"><span class="initials" aria-hidden="true">IC</span><img src="assets/dosen/ica.jpg" alt="Foto Ibu Ica" loading="lazy" onerror="this.remove()"></span>
-          <span class="name">Ibu <em>Ica</em></span>
-          <span class="role">Konselor · Ajukan →</span>
+          <span class="name">Ibu Ica</span>
+          <span class="role">Dosen konselor · Ajukan <span aria-hidden="true">→</span></span>
         </button>
         <button type="button" class="lecturer-card reveal" data-dosen="Ibu Jessica">
           <span class="photo"><span class="initials" aria-hidden="true">JE</span><img src="assets/dosen/jessica.jpg" alt="Foto Ibu Jessica" loading="lazy" onerror="this.remove()"></span>
-          <span class="name">Ibu <em>Jessica</em></span>
-          <span class="role">Konselor · Ajukan →</span>
+          <span class="name">Ibu Jessica</span>
+          <span class="role">Dosen konselor · Ajukan <span aria-hidden="true">→</span></span>
         </button>
         <button type="button" class="lecturer-card reveal" data-dosen="Ibu Micelle">
           <span class="photo"><span class="initials" aria-hidden="true">MI</span><img src="assets/dosen/micelle.jpg" alt="Foto Ibu Micelle" loading="lazy" onerror="this.remove()"></span>
-          <span class="name">Ibu <em>Micelle</em></span>
-          <span class="role">Konselor · Ajukan →</span>
+          <span class="name">Ibu Micelle</span>
+          <span class="role">Dosen konselor · Ajukan <span aria-hidden="true">→</span></span>
         </button>
         <button type="button" class="lecturer-card reveal" data-dosen="Ibu Livi">
           <span class="photo"><span class="initials" aria-hidden="true">LI</span><img src="assets/dosen/livi.jpg" alt="Foto Ibu Livi" loading="lazy" onerror="this.remove()"></span>
-          <span class="name">Ibu <em>Livi</em></span>
-          <span class="role">Konselor · Ajukan →</span>
+          <span class="name">Ibu Livi</span>
+          <span class="role">Dosen konselor · Ajukan <span aria-hidden="true">→</span></span>
         </button>
         <button type="button" class="lecturer-card reveal" data-dosen="Ibu Huang">
           <span class="photo"><span class="initials" aria-hidden="true">HU</span><img src="assets/dosen/huang.jpg" alt="Foto Ibu Huang" loading="lazy" onerror="this.remove()"></span>
-          <span class="name">Ibu <em>Huang</em></span>
-          <span class="role">Konselor · Ajukan →</span>
+          <span class="name">Ibu Huang</span>
+          <span class="role">Dosen konselor · Ajukan <span aria-hidden="true">→</span></span>
         </button>
         <button type="button" class="lecturer-card reveal" data-dosen="Ibu Lia">
           <span class="photo"><span class="initials" aria-hidden="true">LA</span><img src="assets/dosen/lia.jpg" alt="Foto Ibu Lia" loading="lazy" onerror="this.remove()"></span>
-          <span class="name">Ibu <em>Lia</em></span>
-          <span class="role">Konselor · Ajukan →</span>
+          <span class="name">Ibu Lia</span>
+          <span class="role">Dosen konselor · Ajukan <span aria-hidden="true">→</span></span>
         </button>
       </div>
     </section>
@@ -87,110 +134,133 @@
     <section class="section" id="alur">
       <div class="section-head reveal">
         <p class="kicker">Cara kerja</p>
-        <h2>Empat langkah, <em>tanpa ribet.</em></h2>
+        <h2>Empat langkah, tanpa ribet.</h2>
       </div>
-      <div class="process">
-        <article class="process-item reveal">
-          <span class="num">01</span>
-          <h3>Pilih <em>dosen.</em></h3>
-          <p>Tentukan dosen tujuan dari daftar, lalu isi topik dan waktu konsultasi.</p>
-        </article>
-        <article class="process-item reveal">
-          <span class="num">02</span>
-          <h3>Kirim <em>pengajuan.</em></h3>
-          <p>Saat tombol ditekan, n8n mengirim email ke dosen dan notifikasi ke Discord.</p>
-        </article>
-        <article class="process-item reveal">
-          <span class="num">03</span>
-          <h3>Cek <em>inbox.</em></h3>
+      <ol class="process">
+        <li class="process-item reveal">
+          <span class="num">1</span>
+          <h3>Pilih dosen</h3>
+          <p>Tentukan dosen tujuan, lalu isi topik dan waktu konsultasi.</p>
+        </li>
+        <li class="process-item reveal">
+          <span class="num">2</span>
+          <h3>Kirim pengajuan</h3>
+          <p>Otomasi n8n mengirim email ke dosen dan mencatat pengajuanmu.</p>
+        </li>
+        <li class="process-item reveal">
+          <span class="num">3</span>
+          <h3>Cek inbox</h3>
           <p>Kamu menerima email konfirmasi berisi ID pengajuan sebagai bukti.</p>
-        </article>
-        <article class="process-item reveal">
-          <span class="num">04</span>
-          <h3>Tunggu <em>balasan.</em></h3>
-          <p>Dosen membalas langsung ke emailmu. Rekap jadwal dikirim tiap Senin 08:00 WIB.</p>
-        </article>
-      </div>
+        </li>
+        <li class="process-item reveal">
+          <span class="num">4</span>
+          <h3>Tunggu balasan</h3>
+          <p>Dosen membalas langsung ke emailmu. Rekap jadwal dikirim tiap Senin 08.00 WIB.</p>
+        </li>
+      </ol>
     </section>
 
     <!-- FORMULIR -->
     <section class="section form-section" id="formulir">
       <div class="form-intro reveal">
         <p class="kicker">Formulir pengajuan</p>
-        <h2>Jadwalkan <em>konsultasi.</em></h2>
+        <h2>Jadwalkan konsultasi.</h2>
         <p>Isi data dengan benar. Email dosen dikirim otomatis begitu kamu menekan <b>Kirim pengajuan</b>.</p>
         <ul class="facts">
           <li><span>Zona waktu</span><b>WIB (UTC+7)</b></li>
-          <li><span>Dikirim ke</span><b>Email + Discord dosen</b></li>
+          <li><span>Dikirim ke</span><b>Email dosen</b></li>
           <li><span>Konfirmasi</span><b>Email ke mahasiswa</b></li>
         </ul>
       </div>
 
-      <form id="consultation-form" class="form-box reveal" novalidate>
-        <div class="field-grid">
-          <label class="field">
-            <span>Nama mahasiswa <i>*</i></span>
-            <input name="studentName" placeholder="Nama lengkap" maxlength="100" autocomplete="name" required>
-          </label>
-          <label class="field">
-            <span>Email mahasiswa <i>*</i></span>
-            <input type="email" name="studentEmail" placeholder="nama@email.com" maxlength="150" autocomplete="email" required>
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Nama dosen <i>*</i></span>
-          <div class="select-wrap">
-            <select name="lecturerName" id="lecturerName" required>
-              <option value="" disabled selected>Pilih dosen tujuan</option>
-              <option value="Ibu Ica">Ibu Ica</option>
-              <option value="Ibu Jessica">Ibu Jessica</option>
-              <option value="Ibu Micelle">Ibu Micelle</option>
-              <option value="Ibu Livi">Ibu Livi</option>
-              <option value="Ibu Huang">Ibu Huang</option>
-              <option value="Ibu Lia">Ibu Lia</option>
-            </select>
+      <div class="form-panel reveal">
+        <form id="consultation-form" class="form-box" novalidate>
+          <div class="field-grid">
+            <label class="field">
+              <span>Nama mahasiswa <i aria-hidden="true">*</i></span>
+              <input name="studentName" placeholder="Nama lengkap" maxlength="100" autocomplete="name" required>
+            </label>
+            <label class="field">
+              <span>Email mahasiswa <i aria-hidden="true">*</i></span>
+              <input type="email" name="studentEmail" placeholder="nama@email.com" maxlength="150" autocomplete="email" required>
+            </label>
           </div>
-        </label>
 
-        <label class="field">
-          <span>Topik konsultasi <i>*</i></span>
-          <input name="topic" placeholder="Contoh: Konsultasi tugas akhir" maxlength="180" required>
-        </label>
-
-        <div class="field-grid date-grid">
           <label class="field">
-            <span>Tanggal <i>*</i></span>
-            <input type="date" name="date" id="date" required>
+            <span>Nama dosen <i aria-hidden="true">*</i></span>
+            <span class="select-wrap">
+              <select name="lecturerName" id="lecturerName" required>
+                <option value="" disabled selected>Pilih dosen tujuan</option>
+                <option value="Ibu Ica">Ibu Ica</option>
+                <option value="Ibu Jessica">Ibu Jessica</option>
+                <option value="Ibu Micelle">Ibu Micelle</option>
+                <option value="Ibu Livi">Ibu Livi</option>
+                <option value="Ibu Huang">Ibu Huang</option>
+                <option value="Ibu Lia">Ibu Lia</option>
+              </select>
+            </span>
           </label>
-          <div class="field">
-            <span>Waktu konsultasi <i>*</i></span>
-            <div class="time-fields">
-              <input type="time" name="startTime" aria-label="Jam mulai" required>
-              <span aria-hidden="true">—</span>
-              <input type="time" name="endTime" aria-label="Jam selesai" required>
+
+          <label class="field">
+            <span>Topik konsultasi <i aria-hidden="true">*</i></span>
+            <input name="topic" placeholder="Contoh: Bimbingan Bab 3 tugas akhir" maxlength="180" required>
+          </label>
+
+          <div class="field-grid date-grid">
+            <label class="field">
+              <span>Tanggal <i aria-hidden="true">*</i></span>
+              <input type="date" name="date" id="date" required>
+            </label>
+            <div class="field" role="group" aria-labelledby="waktu-label">
+              <span id="waktu-label">Waktu konsultasi <i aria-hidden="true">*</i></span>
+              <span class="time-fields">
+                <input type="time" name="startTime" aria-label="Jam mulai" required>
+                <span aria-hidden="true">sampai</span>
+                <input type="time" name="endTime" aria-label="Jam selesai" required>
+              </span>
             </div>
           </div>
+
+          <label class="field">
+            <span>Catatan tambahan <small>Opsional</small></span>
+            <textarea name="notes" rows="3" maxlength="1000" placeholder="Jelaskan hal yang ingin dibahas saat konsultasi..."></textarea>
+          </label>
+
+          <p class="notice">Pengajuan belum berarti jadwal disetujui. Dosen akan membalas melalui email yang kamu isi.</p>
+          <button class="btn btn-primary submit-btn" type="submit"><span>Kirim pengajuan</span><b aria-hidden="true">→</b></button>
+          <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+        </form>
+
+        <div id="form-success" class="form-success" hidden tabindex="-1">
+          <span class="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          </span>
+          <h3>Pengajuan terkirim</h3>
+          <p class="success-id">ID pengajuan: <b id="success-id">-</b></p>
+          <p id="success-text" class="success-text"></p>
+          <ol class="steps" aria-label="Status pengajuan">
+            <li class="done"><span aria-hidden="true">✓</span>Terkirim ke email dosen</li>
+            <li><span aria-hidden="true">2</span>Dosen membaca pengajuanmu</li>
+            <li><span aria-hidden="true">3</span>Balasan masuk ke emailmu</li>
+          </ol>
+          <p class="notice">Jadwal belum pasti sampai dosen membalas. Simpan ID ini sebagai bukti.</p>
+          <button type="button" class="btn btn-ghost" id="new-request">Ajukan konsultasi lain</button>
         </div>
-
-        <label class="field">
-          <span>Catatan tambahan <small>Opsional</small></span>
-          <textarea name="notes" rows="3" maxlength="1000" placeholder="Jelaskan hal yang ingin dibahas saat konsultasi..."></textarea>
-        </label>
-
-        <p class="notice">Pengajuan belum berarti jadwal disetujui. Dosen akan membalas melalui email yang kamu isi.</p>
-        <button class="btn btn-primary submit-btn" type="submit"><span>Kirim pengajuan</span><b aria-hidden="true">→</b></button>
-        <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
-      </form>
+      </div>
     </section>
 
-    <!-- CTA -->
-    <section class="section cta" id="kontak">
-      <h2 class="reveal">Ada yang ingin <em>didiskusikan?</em></h2>
-      <p class="reveal">Siapkan topikmu bersama Asisten Mahasiswa, lalu kirim pengajuan ke dosen.</p>
-      <div class="cta-actions reveal">
-        <a class="btn btn-primary" href="#formulir">Ajukan konsultasi</a>
-        <button class="btn btn-ghost" type="button" id="open-chat">Tanya Asisten</button>
+    <!-- ASISTEN -->
+    <section class="section cta" id="asisten">
+      <div class="cta-box reveal">
+        <div>
+          <p class="kicker">Asisten Mahasiswa</p>
+          <h2>Belum yakin mau bahas apa?</h2>
+          <p>Rumuskan topik dan poin pertanyaan bersama Asisten Mahasiswa, lalu kirim pengajuan ke dosen.</p>
+        </div>
+        <div class="cta-actions">
+          <button class="btn btn-primary" type="button" id="open-chat">Tanya Asisten</button>
+          <a class="btn btn-ghost" href="#formulir">Ke formulir</a>
+        </div>
       </div>
     </section>
   </main>
@@ -198,17 +268,16 @@
   <footer class="footer">
     <span>© <span id="year"></span> Peer Polimedia</span>
     <span>Politeknik Negeri Media Kreatif</span>
-    <span>Designed for academic collaboration</span>
   </footer>
 
-  <!-- Widget Chatbot Sementara Mahasiswa -->
+  <!-- Widget chatbot sementara (riwayat hilang saat refresh) -->
   <div class="chat-widget" id="chat-widget">
     <div class="chat-window" id="chat-window" aria-hidden="true">
       <div class="chat-header">
         <div class="chat-title">
-          <span class="chat-badge">AI</span>
+          <span class="chat-badge" aria-hidden="true">AI</span>
           <div>
-            <strong>Asisten <em>Mahasiswa</em></strong>
+            <strong>Asisten Mahasiswa</strong>
             <small>Sesi sementara · hilang saat refresh</small>
           </div>
         </div>
@@ -227,7 +296,7 @@
       </div>
 
       <form class="chat-input-area" id="chat-form">
-        <input type="text" id="chat-input" placeholder="Tanya seputar konsultasi..." maxlength="500" autocomplete="off" required>
+        <input type="text" id="chat-input" placeholder="Tanya seputar konsultasi..." maxlength="500" autocomplete="off" aria-label="Pesan untuk Asisten Mahasiswa" required>
         <button type="submit" id="chat-send" aria-label="Kirim pesan">→</button>
       </form>
     </div>

@@ -1,10 +1,10 @@
 # Peer Polimedia — Website Konsultasi Dosen
 
-Website statis (HTML, CSS, JavaScript) di Netlify. Tampilan gelap dengan garis grid dan aksen biru, terinspirasi aerukart.com.
+Website statis (HTML, CSS, JavaScript) di Netlify. Tampilan krem dengan aksen burgundy, judul serif (Fraunces) dan motif bunga peony, mengikuti Vision Prototype tugas DIP.
 Pengajuan konsultasi dikirim ke **email dosen** lewat otomasi **n8n**.
 
 ## Struktur
-- `index.html`, `style.css`, `script.js` — halaman, formulir (dropdown dosen), tabel skenario, dan chatbot
+- `index.html`, `style.css`, `script.js` — halaman, kartu dosen, formulir (dropdown dosen), panel "Pengajuan terkirim" berisi ID dan status, serta chatbot
 - `netlify/functions/submit-consultation.js` — validasi data lalu meneruskannya ke webhook n8n (Skenario 01)
 - `netlify/functions/gemini-chat.js` — chatbot: lewat webhook n8n (Skenario 03), atau langsung ke Gemini sebagai cadangan
 - `otomasi/` — workflow n8n yang tinggal di-import

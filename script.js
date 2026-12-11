@@ -3,6 +3,10 @@ const DOSEN = ["Ibu Ica", "Ibu Jessica", "Ibu Micelle", "Ibu Livi", "Ibu Huang",
 const form = document.getElementById("consultation-form");
 const statusBox = document.getElementById("form-status");
 const dateInput = document.getElementById("date");
+const successPanel = document.getElementById("form-success");
+const successId = document.getElementById("success-id");
+const successText = document.getElementById("success-text");
+const newRequestBtn = document.getElementById("new-request");
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -12,19 +16,38 @@ const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toI
 dateInput.min = localToday;
 
 // Animasi muncul saat di-scroll
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("in");
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+} else {
+  document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+}
 
 function setStatus(message, type = "") {
   statusBox.className = `form-status ${type}`.trim();
   statusBox.textContent = message;
+}
+
+function showSuccess(data, requestId) {
+  successId.textContent = requestId || "-";
+  successText.textContent = `Pengajuan untuk ${data.lecturerName} sudah dikirim ke email dosen. Cek inbox ${data.studentEmail} untuk email konfirmasi.`;
+  form.hidden = true;
+  successPanel.hidden = false;
+  successPanel.focus();
+}
+
+function showForm() {
+  successPanel.hidden = true;
+  form.hidden = false;
+  setStatus("");
+  form.querySelector("[name='studentName']").focus();
 }
 
 form.addEventListener("input", (e) => e.target.classList?.remove("is-invalid"));
@@ -49,10 +72,12 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   if (data.endTime <= data.startTime) {
+    form.querySelector("[name='endTime']").classList.add("is-invalid");
     setStatus("Jam selesai harus setelah jam mulai.", "error");
     return;
   }
   if (data.date < localToday) {
+    dateInput.classList.add("is-invalid");
     setStatus("Tanggal konsultasi tidak boleh sudah lewat.", "error");
     return;
   }
@@ -71,12 +96,10 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Pengajuan gagal dikirim. Silakan coba lagi.");
 
-    setStatus(
-      `Terkirim ke email ${data.lecturerName}. ID: ${result.requestId || "-"}. Cek inbox ${data.studentEmail} untuk konfirmasi.`,
-      "success"
-    );
+    setStatus("");
     form.reset();
     dateInput.min = localToday;
+    showSuccess(data, result.requestId);
   } catch (error) {
     setStatus(error.message || "Terjadi kesalahan koneksi.", "error");
   } finally {
@@ -85,7 +108,9 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-// === Chatbot Sementara (riwayat hanya di memori browser) ===
+newRequestBtn.addEventListener("click", showForm);
+
+// === Chatbot sementara (riwayat hanya di memori browser) ===
 const chatToggle = document.getElementById("chat-toggle");
 const chatWindow = document.getElementById("chat-window");
 const chatClose = document.getElementById("chat-close");
@@ -195,11 +220,16 @@ const lecturerSelect = document.getElementById("lecturerName");
 const lecturerCards = document.querySelectorAll(".lecturer-card");
 
 function highlightLecturer(name) {
-  lecturerCards.forEach((card) => card.classList.toggle("selected", card.dataset.dosen === name));
+  lecturerCards.forEach((card) => {
+    const active = card.dataset.dosen === name;
+    card.classList.toggle("selected", active);
+    card.setAttribute("aria-pressed", String(active));
+  });
 }
 
 lecturerCards.forEach((card) => {
   card.addEventListener("click", () => {
+    if (form.hidden) showForm();
     lecturerSelect.value = card.dataset.dosen;
     lecturerSelect.classList.remove("is-invalid");
     highlightLecturer(card.dataset.dosen);
