@@ -1,11 +1,11 @@
-Taruh foto dosen di folder ini dengan nama file berikut (huruf kecil, format .jpg):
+Foto dosen (latar transparan, format .webp, 600x800 px):
 
-  ica.jpg      -> Ibu Ica
-  jessica.jpg  -> Ibu Jessica
-  micelle.jpg  -> Ibu Micelle
-  livi.jpg     -> Ibu Livi
-  huang.jpg    -> Ibu Huang
-  lia.jpg      -> Ibu Lia
+  ica.webp     -> Ibu Ica
+  jessica.webp -> Ibu Jessica
+  micelle.webp -> Ibu Micelle
+  livi.webp    -> Ibu Livi
+  huang.webp   -> Ibu Huang
+  lia.jpg      -> Ibu Lia (belum ada; ganti src di index.html jika memakai .webp)
 
 Saran: foto potret (tegak) rasio 3:4, misalnya 600x800 px, ukuran di bawah 300 KB.
 Selama foto belum ada, kartu menampilkan inisial nama.

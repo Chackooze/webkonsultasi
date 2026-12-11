@@ -210,3 +210,6 @@ select option{background:#0b0d10;color:var(--ink)}
 .success-steps li.done span{background:var(--grad);border-color:transparent;color:#fff}
 .form-success:focus{outline:none}
 .form-success .btn{justify-self:start}
+
+/* Foto berlatar transparan: sembunyikan inisial bila foto ada */
+.lecturer-card .photo:has(img) .initials{display:none}
