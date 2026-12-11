@@ -1,6 +1,6 @@
 # Peer Polimedia — Website Konsultasi Dosen
 
-Website statis (HTML, CSS, JavaScript) di Netlify. Tampilan krem dengan aksen burgundy, judul serif (Fraunces) dan motif bunga peony, mengikuti Vision Prototype tugas DIP.
+Website statis (HTML, CSS, JavaScript) di Netlify. Tampilan gelap dengan garis grid dan aksen biru, terinspirasi aerukart.com.
 Pengajuan konsultasi dikirim ke **email dosen** lewat otomasi **n8n**.
 
 ## Struktur
