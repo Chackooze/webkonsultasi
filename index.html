@@ -120,7 +120,7 @@
         <h2>Jadwalkan <em>konsultasi.</em></h2>
         <p>Isi data dengan benar. Email dosen dikirim otomatis begitu kamu menekan <b>Kirim pengajuan</b>.</p>
         <ul class="facts">
-          <li><span>Zona waktu</span><b>WIB (UTC+7)</b></li>
+          <li><span>Jam layanan</span><b>09.00–17.00 WIB, 1 jam per sesi</b></li>
           <li><span>Dikirim ke</span><b>Email + Discord dosen</b></li>
           <li><span>Konfirmasi</span><b>Email ke mahasiswa</b></li>
         </ul>
@@ -163,14 +163,22 @@
             <span>Tanggal <i>*</i></span>
             <input type="date" name="date" id="date" required>
           </label>
-          <div class="field">
-            <span>Waktu konsultasi <i>*</i></span>
-            <div class="time-fields">
-              <input type="time" name="startTime" aria-label="Jam mulai" required>
-              <span aria-hidden="true">—</span>
-              <input type="time" name="endTime" aria-label="Jam selesai" required>
+          <label class="field">
+            <span>Sesi konsultasi <i>*</i></span>
+            <div class="select-wrap">
+              <select name="session" id="session" required>
+                <option value="" disabled selected>Pilih sesi (1 jam)</option>
+                <option value="09:00-10:00">09.00 – 10.00 WIB</option>
+                <option value="10:00-11:00">10.00 – 11.00 WIB</option>
+                <option value="11:00-12:00">11.00 – 12.00 WIB</option>
+                <option value="12:00-13:00">12.00 – 13.00 WIB</option>
+                <option value="13:00-14:00">13.00 – 14.00 WIB</option>
+                <option value="14:00-15:00">14.00 – 15.00 WIB</option>
+                <option value="15:00-16:00">15.00 – 16.00 WIB</option>
+                <option value="16:00-17:00">16.00 – 17.00 WIB</option>
+              </select>
             </div>
-          </div>
+          </label>
         </div>
 
         <label class="field">

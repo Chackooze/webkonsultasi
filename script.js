@@ -1,6 +1,13 @@
 const DOSEN = ["Ibu Ica", "Ibu Jessica", "Ibu Micelle", "Ibu Livi", "Ibu Huang", "Ibu Lia"];
 
 const form = document.getElementById("consultation-form");
+const sessionSelect = document.getElementById("session");
+// Sesi 1 jam, 09.00–17.00 WIB
+const SESI = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
+function currentTime() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+}
 const statusBox = document.getElementById("form-status");
 const dateInput = document.getElementById("date");
 
@@ -70,8 +77,18 @@ form.addEventListener("submit", async (event) => {
     setStatus("Silakan pilih dosen dari daftar.", "error");
     return;
   }
-  if (data.endTime <= data.startTime) {
-    setStatus("Jam selesai harus setelah jam mulai.", "error");
+  const [startTime, endTime] = String(data.session || "").split("-");
+  delete data.session;
+  data.startTime = startTime;
+  data.endTime = endTime;
+  if (!SESI.includes(startTime)) {
+    sessionSelect.classList.add("is-invalid");
+    setStatus("Pilih sesi antara 09.00 dan 17.00 WIB.", "error");
+    return;
+  }
+  if (data.date === localToday && startTime <= currentTime()) {
+    sessionSelect.classList.add("is-invalid");
+    setStatus("Sesi ini sudah lewat untuk hari ini. Pilih sesi lain atau tanggal berikutnya.", "error");
     return;
   }
   if (data.date < localToday) {

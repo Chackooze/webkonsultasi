@@ -39,7 +39,11 @@ exports.handler = async (event) => {
   if (missing.length) return json(400, { error: `Data belum lengkap: ${missing.join(", ")}` });
   if (!DOSEN.includes(payload.lecturerName)) return json(400, { error: "Dosen tidak ada di daftar." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.studentEmail)) return json(400, { error: "Email mahasiswa tidak valid." });
-  if (payload.endTime <= payload.startTime) return json(400, { error: "Jam selesai harus setelah jam mulai." });
+  // Sesi 1 jam antara 09.00 dan 17.00 WIB
+  const sesi = /^(0[9]|1[0-6]):00$/.test(payload.startTime) ? Number(payload.startTime.slice(0, 2)) : null;
+  if (sesi === null || payload.endTime !== `${String(sesi + 1).padStart(2, "0")}:00`) {
+    return json(400, { error: "Sesi harus 1 jam antara 09.00 dan 17.00 WIB." });
+  }
 
   try {
     const response = await fetch(webhookUrl, {

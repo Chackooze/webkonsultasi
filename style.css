@@ -92,7 +92,6 @@ h3 em{font-size:1.12em}
 .form-box{display:grid;gap:20px;padding:clamp(24px,3vw,40px);background:var(--panel);border:1px solid var(--line-strong);backdrop-filter:blur(12px)}
 .field-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .date-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
-.time-fields input{flex:1 1 0;padding-left:10px;padding-right:6px}
 .field{display:grid;gap:9px;min-width:0}
 .field>span{font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#cfcfcb}
 .field i{font-style:normal;color:var(--blue-2)}
@@ -106,9 +105,6 @@ textarea{resize:vertical;min-height:96px}
 select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer}
 select:invalid{color:#6d6d69}
 select option{background:#0b0d10;color:var(--ink)}
-.time-fields{display:flex;align-items:center;gap:8px}
-.time-fields input{min-width:0}
-.time-fields span{color:var(--dim)}
 .is-invalid{border-color:#ff6b6b!important}
 .notice{margin:0;font-size:13px;color:var(--muted);padding-left:14px;border-left:2px solid var(--blue-2)}
 .submit-btn{width:100%;justify-content:space-between;height:52px;font-size:15px}
